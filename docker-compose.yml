@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres
+      - REDIS_URL=redis://redis:6379
+      - SCRAPING_SERVICE_URL=http://scraper:8001
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend/.env:/root/.env
+
+  scraper:
+    build: ./content_scraper
+    ports:
+      - "8001:8001"
+    environment:
+      - BACKEND_API_URL=http://backend:8080
+    volumes:
+      - ./content_scraper/.env:/app/.env
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=thai_game_guide
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
